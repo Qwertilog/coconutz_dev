@@ -449,50 +449,8 @@ def load_data_detection_page_1():
         print("Using OpenCV VideoCapture (Webcam)")
         global video_capture, camera_after
         video_capture = cv2.VideoCapture(0)
-
-        def update_frame_cam():
-            global camera_after
-            try:
-                if video_capture is None:
-                    return
-                ret, frame = video_capture.read()
-                if ret:
-                    frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                    frame_resized = cv2.resize(frame_rgb, (560, 280))
-                    img = Image.fromarray(frame_resized)
-                    imgtk = ImageTk.PhotoImage(image=img)
-                    cam_canvas.create_image(0, 0, image=imgtk, anchor="nw")
-                    cam_canvas.image = imgtk
-                else:
-                    pass
-            except Exception:
-                stop_camera()
-                return
-            camera_after = window.after(10, update_frame_cam)
-
-        def capture_and_next():
-            global selected_file
-            try:
-                if video_capture is None:
-                    messagebox.showerror("Camera Error", "Camera not initialized.")
-                    return
-                ret, frame = video_capture.read()
-                if ret:
-                    timestamp = time.strftime('%Y%m%d-%H%M%S')
-                    tmp_name = f"tmp_capture_{timestamp}.jpg"
-                    tmp_path = folder_path1 / tmp_name
-                    cv2.imwrite(str(tmp_path), frame)
-                    selected_file = str(tmp_path)
-                    stop_camera()
-                    switch_page("data_detection2")
-                else:
-                    messagebox.showerror("Capture Error", "Failed to read frame from camera.")
-            except Exception as e:
-                messagebox.showerror("Capture Error", f"Failed to Capture: {e}")
-
-        update_frame_cam()
-
-    capture_btn=btn("Feature Extraction", 280, 360, 215, 35, 18, capture_and_next)
+    capture_btn = btn("Feature Extraction", 280, 360, 215, 35, 18,
+                      camera_stream(cam_canvas, folder_path1, "data_detection2"))
     btn_hover(capture_btn)
 
 def load_data_detection_page_2():
